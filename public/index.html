@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Study Tune Ultimate - AI Study Assistant with Voice</title>
+    <style>
+        :root {
+            --bg-primary: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --bg-secondary: #ffffff;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --card-bg: #ffffff;
+            --border-color: #e1e8ed;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+        
+        [data-theme="dark"] {
+            --bg-primary: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            --bg-secondary: #1e1e2e;
+            --text-primary: #ecf0f1;
+            --text-secondary: #bdc3c7;
+            --card-bg: #2d2d44;
+            --border-color: #3d3d5c;
+            --shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, color 0.3s, border 0.3s; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: var(--bg-primary);
+            color: var(--text-primary); 
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+        
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        
+        /* Auth Container */
+        .auth-container { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .auth-card { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 40px; 
+            width: 400px; 
+            box-shadow: var(--shadow);
+        }
+        
+        .auth-card h2 { 
+            text-align: center; 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent; 
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+        
+        .auth-card input { 
+            width: 100%; 
+            padding: 12px; 
+            margin: 10px 0; 
+            border: 2px solid var(--border-color); 
+            border-radius: 10px; 
+            background: var(--bg-secondary); 
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .auth-card button { 
+            width: 100%; 
+            padding: 12px; 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: white; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .auth-card button:hover { transform: translateY(-2px); }
+        .auth-card p { text-align: center; margin-top: 20px; }
+        .auth-card a { color: var(--gradient-start); cursor: pointer; text-decoration: none; }
+        
+        /* Main App */
+        .app-container { display: none; }
+        .main-card { 
+            background: var(--card-bg); 
+            border-radius: 20px; 
+            padding: 30px; 
+            margin-bottom: 20px; 
+            box-shadow: var(--shadow);
+        }
+        
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            flex-wrap: wrap; 
+            gap: 15px;
+        }
+        
+        h1 { 
+            font-size: 32px;
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            -webkit-background-clip: text; 
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        
+        .credit-badge { 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: white; 
+            padding: 10px 20px; 
+            border-radius: 25px; 
+            font-weight: bold;
+        }
+        
+        .theme-toggle { 
+            background: var(--bg-secondary); 
+            border: 2px solid var(--gradient-start); 
+            padding: 10px 15px; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 18px;
+        }
+        
+        .logout-btn { 
+            background: #e74c3c; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 25px; 
+            cursor: pointer;
+        }
+        
+        .upload-area { 
+            border: 2px dashed var(--gradient-start); 
+            border-radius: 15px; 
+            padding: 30px; 
+            text-align: center; 
+            margin: 20px 0; 
+            cursor: pointer; 
+            transition: all 0.3s; 
+            background: var(--bg-secondary);
+        }
+        
+        .upload-area:hover { 
+            background: rgba(102, 126, 234, 0.1); 
+            transform: scale(1.02);
+        }
+        
+        textarea { 
+            width: 100%; 
+            height: 150px; 
+            margin: 10px 0; 
+            padding: 15px; 
+            border: 2px solid var(--border-color); 
+            border-radius: 15px; 
+            background: var(--bg-secondary); 
+            color: var(--text-primary); 
+            font-size: 14px; 
+            resize: vertical;
+        }
+        
+        .button-group { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 10px; 
+            margin: 20px 0; 
+            justify-content: center;
+        }
+        
+        button { 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: white; 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 25px; 
+            cursor: pointer; 
+            font-size: 14px; 
+            font-weight: 500;
+            transition: transform 0.2s;
+        }
+        
+        button:hover { transform: translateY(-2px); }
+        
+        .result { 
+            background: var(--bg-secondary); 
+            padding: 20px; 
+            margin: 20px 0; 
+            border-radius: 15px; 
+            border-left: 4px solid var(--gradient-start);
+            white-space: pre-wrap; 
+            max-height: 400px; 
+            overflow-y: auto;
+        }
+        
+        .chat-container { 
+            background: var(--bg-secondary); 
+            border-radius: 15px; 
+            padding: 20px; 
+            margin-top: 20px;
+        }
+        
+        .chat-messages { 
+            height: 400px; 
+            overflow-y: auto; 
+            margin-bottom: 10px; 
+            padding: 10px;
+        }
+        
+        .chat-message { 
+            margin: 10px 0; 
+            padding: 12px 18px; 
+            border-radius: 18px; 
+            max-width: 80%;
+            word-wrap: break-word;
+        }
+        
+        .user-message { 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: white; 
+            margin-left: auto; 
+            text-align: right;
+        }
+        
+        .ai-message { 
+            background: var(--bg-primary); 
+            color: var(--text-primary);
+        }
+        
+        .chat-input { 
+            display: flex; 
+            gap: 10px; 
+            margin-top: 10px;
+        }
+        
+        .chat-input input { 
+            flex: 1; 
+            padding: 12px; 
+            border: 2px solid var(--border-color); 
+            border-radius: 25px; 
+            background: var(--bg-primary); 
+            color: var(--text-primary);
+        }
+        
+        .loading { 
+            display: none; 
+            text-align: center; 
+            color: var(--gradient-start); 
+            margin: 20px; 
+            font-size: 18px;
+        }
+        
+        .error { 
+            color: #e74c3c; 
+            padding: 10px; 
+            background: rgba(231, 76, 60, 0.1); 
+            border-radius: 10px; 
+            margin: 10px 0; 
+            display: none;
+        }
+        
+        .feature-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); 
+            gap: 10px; 
+            margin: 20px 0;
+        }
+        
+        .feature-card { 
+            background: linear-gradient(135deg, rgba(102,126,234,0.1), rgba(118,75,162,0.1)); 
+            padding: 12px; 
+            border-radius: 12px; 
+            text-align: center; 
+            font-size: 12px; 
+            font-weight: bold;
+        }
+        
+        .tab { 
+            display: inline-block; 
+            padding: 10px 25px; 
+            cursor: pointer; 
+            background: var(--bg-primary); 
+            border-radius: 10px 10px 0 0; 
+            margin-right: 5px;
+        }
+        
+        .tab.active { 
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end)); 
+            color: white;
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .audio-player { 
+            width: 100%; 
+            margin: 15px 0; 
+            border-radius: 10px;
+        }
+        
+        .report-card { 
+            background: linear-gradient(135deg, rgba(102,126,234,0.05), rgba(118,75,162,0.05)); 
+            padding: 15px; 
+            border-radius: 12px; 
+            margin: 10px 0;
+        }
+        
+        @media (max-width: 768px) { 
+            .chat-message { max-width: 95%; }
+            .button-group button { font-size: 12px; padding: 8px 16px; }
+            h1 { font-size: 24px; }
+            .auth-card { width: 90%; margin: 20px; }
+        }
+        
+        audio { width: 100%; border-radius: 10px; }
+        .speaker-btn { background: #27ae60; margin-left: 10px; }
+        .payment-btn { background: #0070ba; }
+    </style>
+</head>
+<body>
+    <!-- Auth Container -->
+    <div id="authContainer" class="auth-container">
+        <div class="auth-card">
+            <h2>🎵 Study Tune</h2>
+            <div id="loginForm">
+                <input type="text" id="loginUsername" placeholder="Username">
+                <input type="password" id="loginPassword" placeholder="Password">
+                <button onclick="login()">Login</button>
+                <p>Don't have an account? <a onclick="showSignup()">Sign Up (Free 10 Credits)</a></p>
+            </div>
+            <div id="signupForm" style="display:none">
+                <input type="text" id="signupUsername" placeholder="Username">
+                <input type="email" id="signupEmail" placeholder="Email">
+                <input type="password" id="signupPassword" placeholder="Password">
+                <button onclick="signup()">Sign Up - Get 10 Free Credits!</button>
+                <p>Already have an account? <a onclick="showLogin()">Login</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="appContainer" class="container">
+        <div class="main-card">
+            <div class="header">
+                <h1>🎵 Study Tune Ultimate</h1>
+                <div class="header-controls">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌓 Dark/Light</button>
+                    <span class="credit-badge" id="creditDisplay">Credits: --</span>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+            
+            <div class="feature-grid">
+                <div class="feature-card">📄 Upload PDF/DOCX/TXT/PPT</div>
+                <div class="feature-card">🎧 Podcast with Voice</div>
+                <div class="feature-card">🎵 Song that Sings</div>
+                <div class="feature-card">📝 Summaries</div>
+                <div class="feature-card">📋 Quizzes</div>
+                <div class="feature-card">🃏 Flashcards</div>
+                <div class="feature-card">🔍 Research</div>
+                <div class="feature-card">🤖 AI Tutor</div>
+            </div>
+            
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                📁 Click to upload files (PDF, DOCX, TXT, PPT/PPTX)
+                <input type="file" id="fileInput" style="display:none" accept=".pdf,.docx,.txt,.ppt,.pptx" onchange="processUpload()">
+            </div>
+            
+            <textarea id="notes" placeholder="Or paste your study notes here..."></textarea>
+            
+            <div class="button-group">
+                <button onclick="processNotes()">📝 Summary & Quiz</button>
+                <button onclick="generateFlashcards()">🃏 Flashcards</button>
+                <button onclick="generatePodcast()">🎧 Generate Podcast (Talks!)</button>
+                <button onclick="generateSong()">🎵 Generate Song (Sings!)</button>
+                <button onclick="showReport()">📄 View Study Report</button>
+                <button onclick="researchTopic()">🔍 Research</button>
+                <button onclick="showPayment()" class="payment-btn">💰 Buy Credits</button>
+                <button onclick="clearAll()">🗑️ Clear</button>
+            </div>
+            
+            <div id="loading" class="loading">⏳ Processing... (1 credit)</div>
+            <div id="error" class="error"></div>
+            
+            <div>
+                <div class="tab active" onclick="switchTab('study')">📚 Study Materials</div>
+                <div class="tab" onclick="switchTab('chat')">💬 AI Tutor</div>
+                <div class="tab" onclick="switchTab('report')">📊 Reports & Analytics</div>
+            </div>
+            
+            <div id="study-tab" class="tab-content active">
+                <div id="summary" class="result"></div>
+                <div id="quiz" class="result"></div>
+                <div id="flashcards" class="result"></div>
+                <div id="podcast" class="result"></div>
+                <div id="song" class="result"></div>
+                <div id="research" class="result"></div>
+            </div>
+            
+            <div id="chat-tab" class="tab-content">
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-message ai-message">👋 Hi! I'm your AI Study Tutor. Ask me anything about your study material! I can also speak - click the speaker button after I respond! 🎤</div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" id="chatInput" placeholder="Ask a question about your notes..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button onclick="sendMessage()">Send</button>
+                        <button onclick="speakLastResponse()" class="speaker-btn">🔊 Speak Last Response</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="report-tab" class="tab-content">
+                <div id="reportContent" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000;">
+        <div style="background:var(--card-bg); max-width:500px; margin:100px auto; padding:30px; border-radius:20px;">
+            <h2 style="margin-bottom:20px;">Buy Credits</h2>
+            <p>Choose package:</p>
+            <button onclick="processPayment(5)" style="width:100%; margin:10px 0; background:#0070ba;">$5 - 50 Credits</button>
+            <button onclick="processPayment(10)" style="width:100%; margin:10px 0; background:#0070ba;">$10 - 100 Credits (+10 Free!)</button>
+            <button onclick="processPayment(20)" style="width:100%; margin:10px 0; background:#0070ba;">$20 - 250 Credits (+25 Free!)</button>
+            <button onclick="closePayment()" style="background:#95a5a6; margin-top:20px;">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let token = null;
+        let currentText = '';
+        let lastAIResponse = '';
+        let synth = window.speechSynthesis;
+        
+        function speak(text) {
+            if (!text) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 1.1;
+            utterance.volume = 1;
+            synth.speak(utterance);
+        }
+        
+        function speakLastResponse() {
+            if (lastAIResponse) {
+                speak(lastAIResponse);
+            } else {
+                alert('No AI response yet. Ask the tutor a question first!');
+            }
+        }
+        
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            if (currentTheme === 'dark') {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+        
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            if (!username || !password) return alert('Enter username and password');
+            
+            const res = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const data = await res.json();
+            if (data.error) alert(data.error);
+            else {
+                token = data.token;
+                localStorage.setItem('token', token);
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                loadCredits();
+            }
+        }
+        
+        async function signup() {
+            const username = document.getElementById('signupUsername').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            if (!username || !email || !password) return alert('All fields required');
+            
+            const res = await fetch('/api/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            });
+            const data = await res.json();
+            if (data.error) alert(data.error);
+            else {
+                token = data.token;
+                localStorage.setItem('token', token);
+                document.getElementById('authContainer').style.display = 'none';
+                document.getElementById('appContainer').style.display = 'block';
+                loadCredits();
+                alert('Welcome! You have 10 free credits!');
+            }
+        }
+        
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+        
+        function showLogin() {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            document.getElementById('authContainer').style.display = 'flex';
+            document.getElementById('appContainer').style.display = 'none';
+        }
+        
+        async function loadCredits() {
+            const res = await fetch('/api/credits', {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            document.getElementById('creditDisplay').innerHTML = `Credits: ${data.credits}`;
+            if (data.credits < 2) {
+                showError('⚠️ Low on credits! Click "Buy Credits" to add more.', false);
+            }
+        }
+        
+        async function processUpload() {
+            const file = document.getElementById('fileInput').files[0];
+            if (!file) return alert('Select a file first');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showLoading(true);
+            const res = await fetch('/api/upload', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                currentText = data.text;
+                document.getElementById('notes').value = currentText.substring(0, 500);
+                showError('✅ File loaded! Click buttons to generate content.', false);
+            }
+            showLoading(false);
+        }
+        
+        async function processNotes() {
+            if (!currentText && !document.getElementById('notes').value) return alert('Add notes first');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            showLoading(true);
+            
+            const res = await fetch('/api/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ text: currentText })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                document.getElementById('summary').innerHTML = '<h3>📝 Summary</h3>' + data.summary.replace(/\n/g, '<br>');
+                document.getElementById('quiz').innerHTML = '<h3>📋 Quiz</h3>' + data.quiz.replace(/\n/g, '<br>');
+                loadCredits();
+                switchTab('study');
+            }
+            showLoading(false);
+        }
+        
+        async function generateFlashcards() {
+            if (!currentText && !document.getElementById('notes').value) return alert('Add notes first');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            showLoading(true);
+            
+            const res = await fetch('/api/flashcards', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ text: currentText })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                let html = '<h3>🃏 Flashcards</h3>';
+                const lines = data.flashcards.split('\n');
+                lines.forEach(line => {
+                    if (line.includes(':')) {
+                        const [term, def] = line.split(':');
+                        html += `<div style="background:var(--bg-primary); margin:10px 0; padding:15px; border-radius:12px;"><strong>📖 ${term.trim()}</strong><br>${def.trim()}</div>`;
+                    } else if (line.trim()) {
+                        html += `<div style="margin:5px 0;">${line}</div>`;
+                    }
+                });
+                document.getElementById('flashcards').innerHTML = html;
+                loadCredits();
+                switchTab('study');
+            }
+            showLoading(false);
+        }
+        
+        async function generatePodcast() {
+            if (!currentText && !document.getElementById('notes').value) return alert('Add notes first');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            showLoading(true);
+            
+            const res = await fetch('/api/podcast', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ text: currentText })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                let html = '<h3>🎧 Podcast - Listen to Your Study Material!</h3>';
+                if (data.audioUrl) {
+                    html += `<audio class="audio-player" controls src="${data.audioUrl}"></audio>`;
+                    html += `<div class="report-card"><strong>▶️ Click the play button above to listen!</strong></div>`;
+                } else {
+                    html += `<div class="report-card">⚠️ OpenAI TTS key needed for audio. Here's the script:</div>`;
+                }
+                html += `<div class="report-card"><strong>📝 Podcast Script:</strong><br><br>${data.script.replace(/\n/g, '<br>')}</div>`;
+                document.getElementById('podcast').innerHTML = html;
+                loadCredits();
+                switchTab('study');
+            }
+            showLoading(false);
+        }
+        
+        async function generateSong() {
+            if (!currentText && !document.getElementById('notes').value) return alert('Add notes first');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            showLoading(true);
+            
+            const res = await fetch('/api/song', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ text: currentText })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                let html = '<h3>🎵 Song - Sing Along to Memorize!</h3>';
+                if (data.audioUrl) {
+                    html += `<audio class="audio-player" controls src="${data.audioUrl}"></audio>`;
+                    html += `<div class="report-card"><strong>▶️ Click the play button above to hear your song!</strong></div>`;
+                } else {
+                    html += `<div class="report-card">⚠️ OpenAI TTS key needed for audio. Here are the lyrics:</div>`;
+                }
+                html += `<div class="report-card"><strong>🎤 Lyrics:</strong><br><br>${data.lyrics.replace(/\n/g, '<br>')}</div>`;
+                document.getElementById('song').innerHTML = html;
+                loadCredits();
+                switchTab('study');
+            }
+            showLoading(false);
+        }
+        
+        async function showReport() {
+            showLoading(true);
+            const res = await fetch('/api/report', {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await res.json();
+            
+            document.getElementById('reportContent').innerHTML = `
+                <h3>📊 Your Study Report</h3>
+                <div class="report-card"><strong>📅 Date:</strong> ${data.date || 'Just now'}</div>
+                <div class="report-card"><strong>📚 Content Preview:</strong><br>${(data.content || 'No content yet').substring(0, 500)}...</div>
+                <div class="report-card"><strong>🎙️ Discussion / Podcast Transcript:</strong><br>${(data.report || 'Generate a podcast first!').replace(/\n/g, '<br>')}</div>
+            `;
+            switchTab('report');
+            showLoading(false);
+        }
+        
+        async function researchTopic() {
+            if (!currentText && !document.getElementById('notes').value) return alert('Add notes first');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            showLoading(true);
+            
+            const res = await fetch('/api/research', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ text: currentText.substring(0, 500) })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                document.getElementById('research').innerHTML = '<h3>🔍 Research & Additional Resources</h3>' + data.research.replace(/\n/g, '<br>');
+                loadCredits();
+                switchTab('study');
+            }
+            showLoading(false);
+        }
+        
+        async function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const question = input.value.trim();
+            if (!question) return;
+            if (!currentText && !document.getElementById('notes').value) return alert('Load study notes first (paste or upload a file)');
+            if (!currentText) currentText = document.getElementById('notes').value;
+            
+            addChatMessage(question, 'user');
+            input.value = '';
+            showLoading(true);
+            
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ question, context: currentText })
+            });
+            const data = await res.json();
+            
+            if (data.error) addChatMessage('Error: ' + data.error, 'ai');
+            else {
+                lastAIResponse = data.answer;
+                addChatMessage(data.answer, 'ai');
+                loadCredits();
+            }
+            showLoading(false);
+        }
+        
+        function addChatMessage(text, sender) {
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-message ' + (sender === 'user' ? 'user-message' : 'ai-message');
+            msgDiv.textContent = text;
+            messagesDiv.appendChild(msgDiv);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function showPayment() {
+            document.getElementById('paymentModal').style.display = 'block';
+        }
+        
+        function closePayment() {
+            document.getElementById('paymentModal').style.display = 'none';
+        }
+        
+        async function processPayment(amount) {
+            closePayment();
+            showLoading(true);
+            
+            const res = await fetch('/api/purchase-credits', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ amount: amount })
+            });
+            const data = await res.json();
+            
+            if (data.error) showError(data.error);
+            else {
+                alert(data.message);
+                loadCredits();
+            }
+            showLoading(false);
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            if (tab === 'study') {
+                document.querySelectorAll('.tab')[0].classList.add('active');
+                document.getElementById('study-tab').classList.add('active');
+            } else if (tab === 'chat') {
+                document.querySelectorAll('.tab')[1].classList.add('active');
+                document.getElementById('chat-tab').classList.add('active');
+            } else {
+                document.querySelectorAll('.tab')[2].classList.add('active');
+                document.getElementById('report-tab').classList.add('active');
+            }
+        }
+        
+        function clearAll() {
+            document.getElementById('notes').value = '';
+            currentText = '';
+            document.getElementById('summary').innerHTML = '';
+            document.getElementById('quiz').innerHTML = '';
+            document.getElementById('flashcards').innerHTML = '';
+            document.getElementById('podcast').innerHTML = '';
+            document.getElementById('song').innerHTML = '';
+            document.getElementById('research').innerHTML = '';
+            document.getElementById('chatMessages').innerHTML = '<div class="chat-message ai-message">👋 Hi! I\'m your AI Study Tutor. Ask me anything about your study material! I can also speak - click the speaker button after I respond! 🎤</div>';
+            showError('Cleared!', false);
+        }
+        
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+        
+        function showError(msg, isError = true) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+            if (!isError) errorDiv.style.color = '#27ae60';
+            setTimeout(() => errorDiv.style.display = 'none', 5000);
+        }
+        
+        // Check for saved token
+        const savedToken = localStorage.getItem('token');
+        if (savedToken) {
+            token = savedToken;
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            loadCredits();
+        }
+    </script>
+</body>
+</html>
